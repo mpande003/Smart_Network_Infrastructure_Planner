@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Algo Network Optimizer</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Network Infrastructure Planner</h1>
+            <p style="color: var(--text-muted)">MST, Knapsack & Shortest Path Solver</p>
+        </header>
+
+        <main class="dashboard">
+            <aside class="sidebar">
+                <div class="controls">
+                    <h3>General Constraints</h3>
+                    <div class="input-group">
+                        <label>Tower Count (Limit)</label>
+                        <input type="number" id="node-count" value="20" min="5" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Link Density (Limit)</label>
+                        <input type="number" id="edge-count" value="100" min="5" max="500">
+                    </div>
+                </div>
+
+                <div class="controls" id="knapsack-controls">
+                    <h3>Knapsack Setup</h3>
+                    <div class="input-group">
+                        <label>Resource Capacity</label>
+                        <input type="number" id="knap-capacity" value="500" min="10" max="5000">
+                    </div>
+                </div>
+
+                <div class="controls" id="routing-controls">
+                    <h3>Routing (Dijkstra)</h3>
+                    <div class="input-group">
+                        <label>Source (e.g., 0)</label>
+                        <input type="number" id="src-node" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Destination (e.g., 5)</label>
+                        <input type="number" id="dest-node" value="5">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <h3>Algorithms</h3>
+                    <button onclick="runAlgorithm('kruskal')">Kruskal's MST</button>
+                    <button onclick="runAlgorithm('prim')">Prim's MST</button>
+                    <button onclick="runAlgorithm('dijkstra')" style="background: #e11d48">Dijkstra [Route]</button>
+                    <button onclick="runAlgorithm('knapsack')" style="background: var(--accent)">Knapsack [Allocate]</button>
+                </div>
+                
+                <div id="benchmark-info" style="font-size: 0.8rem; color: var(--text-muted); margin-top: auto;">
+                    Status: Ready
+                </div>
+            </aside>
+
+            <section class="main-content">
+                <!-- MST and Graph View -->
+                <div id="mst-view" class="view">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Weight / Dist</div>
+                            <div class="stat-value" id="stat-cost">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Execution Time</div>
+                            <div class="stat-value" id="stat-time">0.00ms</div>
+                        </div>
+                        <div class="stat-card" id="algo-specific-stat">
+                            <div class="stat-label">Elements</div>
+                            <div class="stat-value" id="stat-elements">0</div>
+                        </div>
+                    </div>
+                    <div id="network-map"></div>
+                </div>
+
+                <!-- Knapsack Table View -->
+                <div id="knapsack-view" class="view knapsack-view">
+                    <h2>Equipment Allocation</h2>
+                    <div class="stat-card" style="margin-bottom: 1rem;">
+                        <div class="stat-label">Total Benefit</div>
+                        <div class="stat-value" id="knap-value">0</div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Weight</th>
+                                <th>Value</th>
+                                <th>Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="knap-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Dijkstra Written Result -->
+                <div id="path-result-box" class="path-result-container" style="display: none;">
+                    <h3>Shortest Path Route</h3>
+                    <div id="path-text" class="path-text-display"></div>
+                </div>
+
+                <!-- Global Algorithm Explanation (Appears below active result) -->
+                <div id="algo-explanation-box" class="explanation-container" style="display: none;">
+                    <h3 id="explain-title">Algorithm Insight</h3>
+                    <div id="explain-content" class="explanation-content"></div>
+                </div>
+
+                <!-- Static Applications Section -->
+                <div class="applications-section">
+                    <h2>Real-World Applications</h2>
+                    <div class="app-grid">
+                        <div class="app-card">
+                            <h3>MST: Strategic Infrastructure Design</h3>
+                            <p>Minimum Spanning Tree algorithms (Kruskal & Prim) are fundamental in <strong>Global Infrastructure Design</strong>. Telecom engineers use them to design the "backbone" of 5G and Fiber Optic networks. By calculating the most cost-efficient path to connect every tower, companies can save millions in material costs (cables, poles, and labor) while guaranteeing that every single node in the cluster remains part of the unified network.</p>
+                        </div>
+                        <div class="app-card">
+                        <h3>Dijkstra: Real-Time Latency Reduction</h3>
+                            <p>Used in <strong>Dynamic Routing Engines</strong> like Google Maps and high-frequency trading platforms. In mobile networks, it powers OSPF (Open Shortest Path First) protocols to route data packets between towers via the lowest-latency path. This ensures minimal ping times for online gaming, crystal-clear voice-over-IP (VoIP), and smooth 4K/8K video streaming across complex, multi-hop networks.</p>
+                        </div>
+                        <div class="app-card">
+                            <h3>Knapsack: Resource & Spectrum Optimization</h3>
+                            <p>In the world of <strong>Resource Constraints</strong>, operators use the Fractional Knapsack approach to manage limited cellular bandwidth (Spectrum). Since a single tower has a finite frequency capacity, this algorithm decides which user traffic to prioritize to maximize the network's "Benefit." It ensures that high-priority services, such as emergency communications or premium data streams, receive bandwidth first, optimizing every megahertz of the expensive frequency spectrum.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

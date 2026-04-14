@@ -1,0 +1,14 @@
+# Compiled binaries
+*.exe
+*.o
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+
+# Project specific
+output.json
